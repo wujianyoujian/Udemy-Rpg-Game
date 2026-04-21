@@ -16,12 +16,12 @@ public abstract class EntityState {
 	}
 
 	public virtual void Enter() {
-		Debug.Log($"Entering state: {stateName}");
+		player.anim.SetBool(stateName, true);
 	}
 
 	public virtual void Update() { }
 
 	public virtual void Exit() {
-		Debug.Log($"Exiting state: {stateName}");
+		player.anim.SetBool(stateName, false);
 	}
 }

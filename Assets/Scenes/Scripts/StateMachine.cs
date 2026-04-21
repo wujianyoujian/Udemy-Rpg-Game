@@ -6,7 +6,7 @@ using UnityEngine;
 /// 管理状态的类，负责切换状态和维护当前状态
 /// </summary>
 public class StateMachine {
-	
+
 	public EntityState currentState { get; private set; }
 
 
@@ -19,6 +19,10 @@ public class StateMachine {
 		currentState.Exit();
 		currentState = newState;
 		currentState.Enter();
+	}
+
+	public void ActiveUpdate() {
+		currentState.Update();
 	}
 
 }
