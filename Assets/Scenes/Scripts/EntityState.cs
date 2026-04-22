@@ -19,7 +19,9 @@ public abstract class EntityState {
 		player.anim.SetBool(stateName, true);
 	}
 
-	public virtual void Update() { }
+	public virtual void Update() {
+		player.anim.SetFloat("yVelocity", player.rb.velocity.y);
+	}
 
 	public virtual void Exit() {
 		player.anim.SetBool(stateName, false);

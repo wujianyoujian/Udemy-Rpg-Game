@@ -9,15 +9,31 @@ public class Player : MonoBehaviour {
 	public Rigidbody2D rb { get; private set; }
 	public Animator anim { get; private set; }
 
-	public PlayerInputSetting inputSetting;
+	public PlayerInputSetting inputSetting { get; private set; }
+	// 玩家状态机，管理玩家的不同状态，例如Idle、Move、Jump等
 	public StateMachine stateMachine { get; private set; }
+
+	// 玩家状态，例如Idle和Move状态
 	public EntityState idleState { get; private set; }
 	public EntityState moveState { get; private set; }
+	public EntityState jumpState { get; private set; }
+	public EntityState fallState { get; private set; }
+
+	// 检测类
+	public GroundsLayerCheck groundCheck { get; private set; }
+
+
 	// 玩家的移动输入值 Vector2，x轴表示水平输入，y轴表示垂直输入
-	public Vector2 moveValue { get; private set; }
+	public Vector2 moveDirection { get; private set; }
 
 	[Header("Player Settings")]
+	// 移动速度
 	public float moveSpeed = 5f;
+	// 跳跃力度
+	public float jumpForce = 10f;
+	// 移动空气阻力
+	[Range(0f, 1f)]
+	public float airDrag = 0.5f;
 
 	private void Awake() {
 
@@ -27,15 +43,20 @@ public class Player : MonoBehaviour {
 		stateMachine = new StateMachine();
 		inputSetting = new PlayerInputSetting();
 
+		groundCheck = GetComponent<GroundsLayerCheck>();
+
 		idleState = new Player_IdleState(this, stateMachine, "Idle");
 		moveState = new Player_MoveState(this, stateMachine, "Move");
+		jumpState = new Player_JumpState(this, stateMachine, "Jump/Fall");
+		fallState = new Player_FallState(this, stateMachine, "Jump/Fall");
 	}
 
 	private void OnEnable() {
 		inputSetting.Enable();
 
-		inputSetting.Player.Movement.performed += ctx => moveValue = ctx.ReadValue<Vector2>();
-		inputSetting.Player.Movement.canceled += ctx => moveValue = Vector2.zero;
+		// 监听玩家的移动输入，当玩家按下移动键时，更新moveValue的值；当玩家松开移动键时，将moveValue重置为零
+		inputSetting.Player.Movement.performed += ctx => moveDirection = ctx.ReadValue<Vector2>();
+		inputSetting.Player.Movement.canceled += ctx => moveDirection = Vector2.zero;
 	}
 
 	private void OnDisable() {
@@ -57,7 +78,7 @@ public class Player : MonoBehaviour {
 		rb.velocity = new Vector2(x, y);
 	}
 
-	public void PlayerFilp(float direction) {
-		transform.localScale = new Vector3(direction, 1, 0);
+	public void PlayerFlip(float direction) {
+		transform.localScale = new Vector3(direction, 1, 1);
 	}
 }
