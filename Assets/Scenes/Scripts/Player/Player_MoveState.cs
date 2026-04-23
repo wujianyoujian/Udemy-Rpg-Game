@@ -15,10 +15,5 @@ public class Player_MoveState : Player_GroundState {
 
 		player.SetVelocity(player.moveDirection.x * player.moveSpeed, player.rb.velocity.y);
 
-		if (player.moveDirection.x > 0) {
-			player.PlayerFlip(1);
-		} else {
-			player.PlayerFlip(player.moveDirection.x < 0 ? -1 : (int)player.transform.localScale.x);
-		}
 	}
 }

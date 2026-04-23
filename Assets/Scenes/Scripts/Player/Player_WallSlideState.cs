@@ -22,7 +22,6 @@ public class Player_WallSlideState : EntityState {
 		}
 
 		if (!player.wallCheck.isWallCheck) {
-			player.PlayerFlip(-player.facingDirection);
 			stateMachine.ChangeState(player.fallState);
 		}
 

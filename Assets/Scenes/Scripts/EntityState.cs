@@ -20,6 +20,13 @@ public abstract class EntityState {
 	}
 
 	public virtual void Update() {
+
+		if (player.moveDirection.x > 0) {
+			player.PlayerFlip(1);
+		} else {
+			player.PlayerFlip(player.moveDirection.x < 0 ? -1 : (int)player.transform.localScale.x);
+		}
+
 		player.anim.SetFloat("yVelocity", player.rb.velocity.y);
 	}
 
