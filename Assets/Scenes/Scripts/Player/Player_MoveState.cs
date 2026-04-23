@@ -18,7 +18,7 @@ public class Player_MoveState : Player_GroundState {
 		if (player.moveDirection.x > 0) {
 			player.PlayerFlip(1);
 		} else {
-			player.PlayerFlip(player.moveDirection.x < 0 ? -1 : player.transform.localScale.x);
+			player.PlayerFlip(player.moveDirection.x < 0 ? -1 : (int)player.transform.localScale.x);
 		}
 	}
 }

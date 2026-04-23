@@ -12,5 +12,9 @@ public class Player_FallState : Player_AirState {
 		if (player.groundCheck.isGrounded) {
 			stateMachine.ChangeState(player.idleState);
 		}
+
+		if (player.wallCheck.isWallCheck) {
+			stateMachine.ChangeState(player.wallSlideState);
+		}
 	}
 }

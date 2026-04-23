@@ -10,9 +10,11 @@ public class Player_AirState : EntityState {
 	public Player_AirState(Player player, StateMachine stateMachine, string stateName) : base(player, stateMachine, stateName) {
 	}
 
-
 	public override void Update() {
+		base.Update();
 		// 空中不可以随意移动
-		player.SetVelocity(player.airDrag * player.moveSpeed * player.transform.localScale.x, player.rb.velocity.y);
+		if (player.moveDirection.x != 0) {
+			player.SetVelocity(player.airDrag * player.moveSpeed * player.moveDirection.x, player.rb.velocity.y);
+		}
 	}
 }

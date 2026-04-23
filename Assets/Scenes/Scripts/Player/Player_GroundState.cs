@@ -16,7 +16,11 @@ public class Player_GroundState : EntityState {
 
 	public override void Update() {
 		base.Update();
-		
+
+		if (player.rb.velocity.y < 0 && (!player.groundCheck.isGrounded)) {
+			stateMachine.ChangeState(player.fallState);
+		}
+
 		if (player.inputSetting.Player.Jump.WasPressedThisFrame()) {
 			stateMachine.ChangeState(player.jumpState);
 		}

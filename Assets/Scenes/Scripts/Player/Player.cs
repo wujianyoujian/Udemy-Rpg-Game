@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -18,9 +19,13 @@ public class Player : MonoBehaviour {
 	public EntityState moveState { get; private set; }
 	public EntityState jumpState { get; private set; }
 	public EntityState fallState { get; private set; }
+	public EntityState wallSlideState { get; private set; }
+	public EntityState wallJumpState { get; private set; }
+
 
 	// 检测类
 	public GroundsLayerCheck groundCheck { get; private set; }
+	public WallLayerCheck wallCheck { get; private set; }
 
 
 	// 玩家的移动输入值 Vector2，x轴表示水平输入，y轴表示垂直输入
@@ -34,6 +39,13 @@ public class Player : MonoBehaviour {
 	// 移动空气阻力
 	[Range(0f, 1f)]
 	public float airDrag = 0.5f;
+	// 玩家滑动墙面的系数
+	[Range (0f, 1f)]
+	public float wallSlideMultiple = 0.5f;
+	// 墙面跳跃速度
+	public Vector2 wallJumpSpeed = new Vector2(4f, 6f);
+	// 玩家面朝的方向，1表示向右，-1表示向左
+	public int facingDirection { get; private set; } = 1;
 
 	private void Awake() {
 
@@ -44,11 +56,14 @@ public class Player : MonoBehaviour {
 		inputSetting = new PlayerInputSetting();
 
 		groundCheck = GetComponent<GroundsLayerCheck>();
+		wallCheck = GetComponent<WallLayerCheck>();
 
 		idleState = new Player_IdleState(this, stateMachine, "Idle");
 		moveState = new Player_MoveState(this, stateMachine, "Move");
 		jumpState = new Player_JumpState(this, stateMachine, "Jump/Fall");
 		fallState = new Player_FallState(this, stateMachine, "Jump/Fall");
+		wallSlideState = new Player_WallSlideState(this, stateMachine, "WallSlide");
+		wallJumpState = new Player_WallJumpState(this, stateMachine, "Jump/Fall");
 	}
 
 	private void OnEnable() {
@@ -78,7 +93,8 @@ public class Player : MonoBehaviour {
 		rb.velocity = new Vector2(x, y);
 	}
 
-	public void PlayerFlip(float direction) {
+	public void PlayerFlip(int direction) {
 		transform.localScale = new Vector3(direction, 1, 1);
+		facingDirection = direction;
 	}
 }
