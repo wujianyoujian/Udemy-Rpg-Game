@@ -5,96 +5,102 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class Player : MonoBehaviour {
+    // ç©å®¶ç±»ï¼ŒåŒ…å«ç©å®¶çš„å±æ€§å’ŒçŠ¶æ€æœº
+    public Rigidbody2D rb { get; private set; }
+    public Animator anim { get; private set; }
 
-	// Íæ¼ÒÀà£¬°üº¬Íæ¼ÒµÄÊôĞÔºÍ×´Ì¬»ú
-	public Rigidbody2D rb { get; private set; }
-	public Animator anim { get; private set; }
+    public PlayerInputSetting inputSetting { get; private set; }
 
-	public PlayerInputSetting inputSetting { get; private set; }
-	// Íæ¼Ò×´Ì¬»ú£¬¹ÜÀíÍæ¼ÒµÄ²»Í¬×´Ì¬£¬ÀıÈçIdle¡¢Move¡¢JumpµÈ
-	public StateMachine stateMachine { get; private set; }
+    // ç©å®¶çŠ¶æ€æœºï¼Œç®¡ç†ç©å®¶çš„ä¸åŒçŠ¶æ€ï¼Œä¾‹å¦‚Idleã€Moveã€Jumpç­‰
+    public StateMachine stateMachine { get; private set; }
 
-	// Íæ¼Ò×´Ì¬£¬ÀıÈçIdleºÍMove×´Ì¬
-	public EntityState idleState { get; private set; }
-	public EntityState moveState { get; private set; }
-	public EntityState jumpState { get; private set; }
-	public EntityState fallState { get; private set; }
-	public EntityState wallSlideState { get; private set; }
-	public EntityState wallJumpState { get; private set; }
+    // ç©å®¶çŠ¶æ€ï¼Œä¾‹å¦‚Idleå’ŒMoveçŠ¶æ€
+    public EntityState idleState { get; private set; }
+    public EntityState moveState { get; private set; }
+    public EntityState jumpState { get; private set; }
+    public EntityState fallState { get; private set; }
+    public EntityState wallSlideState { get; private set; }
+    public EntityState wallJumpState { get; private set; }
 
-
-	// ¼ì²âÀà
-	public GroundsLayerCheck groundCheck { get; private set; }
-	public WallLayerCheck wallCheck { get; private set; }
+    public EntityState dashState { get; private set; }
 
 
-	// Íæ¼ÒµÄÒÆ¶¯ÊäÈëÖµ Vector2£¬xÖá±íÊ¾Ë®Æ½ÊäÈë£¬yÖá±íÊ¾´¹Ö±ÊäÈë
-	public Vector2 moveDirection { get; private set; }
-
-	[Header("Player Settings")]
-	// ÒÆ¶¯ËÙ¶È
-	public float moveSpeed = 5f;
-	// ÌøÔ¾Á¦¶È
-	public float jumpForce = 10f;
-	// ÒÆ¶¯¿ÕÆø×èÁ¦
-	[Range(0f, 1f)]
-	public float airDrag = 0.5f;
-	// Íæ¼Ò»¬¶¯Ç½ÃæµÄÏµÊı
-	[Range (0f, 1f)]
-	public float wallSlideMultiple = 0.5f;
-	// Ç½ÃæÌøÔ¾ËÙ¶È
-	public Vector2 wallJumpSpeed = new Vector2(4f, 6f);
-	// Íæ¼ÒÃæ³¯µÄ·½Ïò£¬1±íÊ¾ÏòÓÒ£¬-1±íÊ¾Ïò×ó
-	public int facingDirection { get; private set; } = 1;
-
-	private void Awake() {
-
-		rb = GetComponent<Rigidbody2D>();
-		anim = GetComponentInChildren<Animator>();
-
-		stateMachine = new StateMachine();
-		inputSetting = new PlayerInputSetting();
-
-		groundCheck = GetComponent<GroundsLayerCheck>();
-		wallCheck = GetComponent<WallLayerCheck>();
-
-		idleState = new Player_IdleState(this, stateMachine, "Idle");
-		moveState = new Player_MoveState(this, stateMachine, "Move");
-		jumpState = new Player_JumpState(this, stateMachine, "Jump/Fall");
-		fallState = new Player_FallState(this, stateMachine, "Jump/Fall");
-		wallSlideState = new Player_WallSlideState(this, stateMachine, "WallSlide");
-		wallJumpState = new Player_WallJumpState(this, stateMachine, "Jump/Fall");
-	}
-
-	private void OnEnable() {
-		inputSetting.Enable();
-
-		// ¼àÌıÍæ¼ÒµÄÒÆ¶¯ÊäÈë£¬µ±Íæ¼Ò°´ÏÂÒÆ¶¯¼üÊ±£¬¸üĞÂmoveValueµÄÖµ£»µ±Íæ¼ÒËÉ¿ªÒÆ¶¯¼üÊ±£¬½«moveValueÖØÖÃÎªÁã
-		inputSetting.Player.Movement.performed += ctx => moveDirection = ctx.ReadValue<Vector2>();
-		inputSetting.Player.Movement.canceled += ctx => moveDirection = Vector2.zero;
-	}
-
-	private void OnDisable() {
-		inputSetting.Disable();
-	}
+    // æ£€æµ‹ç±»
+    public GroundsLayerCheck groundCheck { get; private set; }
+    public WallLayerCheck wallCheck { get; private set; }
 
 
-	// Start is called before the first frame update
-	void Start() {
-		stateMachine.Initialize(idleState);
-	}
+    // ç©å®¶çš„ç§»åŠ¨è¾“å…¥å€¼ Vector2ï¼Œxè½´è¡¨ç¤ºæ°´å¹³è¾“å…¥ï¼Œyè½´è¡¨ç¤ºå‚ç›´è¾“å…¥
+    public Vector2 moveDirection { get; private set; }
 
-	// Update is called once per frame
-	void Update() {
-		stateMachine.ActiveUpdate();
-	}
+    [Header("Player Settings")]
+    // ç§»åŠ¨é€Ÿåº¦
+    public float moveSpeed = 5f;
+    // è·³è·ƒåŠ›åº¦
+    public float jumpForce = 10f;
+    // ç§»åŠ¨ç©ºæ°”é˜»åŠ›
+    [Range(0f, 1f)] public float airDrag = 0.5f;
+    // ç©å®¶æ»‘åŠ¨å¢™é¢çš„ç³»æ•°
+    [Range(0f, 1f)] public float wallSlideMultiple = 0.5f;
+    // å¢™é¢è·³è·ƒé€Ÿåº¦
+    public Vector2 wallJumpSpeed = new Vector2(4f, 6f);
+    // å†²åˆºé€Ÿåº¦
+    public float dashSpeed = 20f;
+    // å†²åˆºæ—¶é—´
+    public float dashDuration = 2f;
 
-	public void SetVelocity(float x, float y) {
-		rb.velocity = new Vector2(x, y);
-	}
+    // ç©å®¶é¢æœçš„æ–¹å‘ï¼Œ1è¡¨ç¤ºå‘å³ï¼Œ-1è¡¨ç¤ºå‘å·¦
+    public int facingDirection { get; private set; } = 1;
 
-	public void PlayerFlip(int direction) {
-		transform.localScale = new Vector3(direction, 1, 1);
-		facingDirection = direction;
-	}
+    private void Awake() {
+        rb = GetComponent<Rigidbody2D>();
+        anim = GetComponentInChildren<Animator>();
+
+        stateMachine = new StateMachine();
+        inputSetting = new PlayerInputSetting();
+
+        groundCheck = GetComponent<GroundsLayerCheck>();
+        wallCheck = GetComponent<WallLayerCheck>();
+
+        idleState = new Player_IdleState(this, stateMachine, "Idle");
+        moveState = new Player_MoveState(this, stateMachine, "Move");
+        jumpState = new Player_JumpState(this, stateMachine, "Jump/Fall");
+        fallState = new Player_FallState(this, stateMachine, "Jump/Fall");
+        wallSlideState = new Player_WallSlideState(this, stateMachine, "WallSlide");
+        wallJumpState = new Player_WallJumpState(this, stateMachine, "Jump/Fall");
+        dashState = new Player_DashState(this, stateMachine, "Dash");
+    }
+
+    private void OnEnable() {
+        inputSetting.Enable();
+
+        // ç›‘å¬ç©å®¶çš„ç§»åŠ¨è¾“å…¥ï¼Œå½“ç©å®¶æŒ‰ä¸‹ç§»åŠ¨é”®æ—¶ï¼Œæ›´æ–°moveValueçš„å€¼ï¼›å½“ç©å®¶æ¾å¼€ç§»åŠ¨é”®æ—¶ï¼Œå°†moveValueé‡ç½®ä¸ºé›¶
+        inputSetting.Player.Movement.performed += ctx => moveDirection = ctx.ReadValue<Vector2>();
+        inputSetting.Player.Movement.canceled += ctx => moveDirection = Vector2.zero;
+
+    }
+
+    private void OnDisable() {
+        inputSetting.Disable();
+    }
+
+
+    // Start is called before the first frame update
+    void Start() {
+        stateMachine.Initialize(idleState);
+    }
+
+    // Update is called once per frame
+    void Update() {
+        stateMachine.ActiveUpdate();
+    }
+
+    public void SetVelocity(float x, float y) {
+        rb.velocity = new Vector2(x, y);
+    }
+
+    public void PlayerFlip(int direction) {
+        transform.localScale = new Vector3(direction, 1, 1);
+        facingDirection = direction;
+    }
 }

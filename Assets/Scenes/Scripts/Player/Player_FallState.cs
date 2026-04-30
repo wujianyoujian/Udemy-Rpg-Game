@@ -3,18 +3,18 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public class Player_FallState : Player_AirState {
-	public Player_FallState(Player player, StateMachine stateMachine, string stateName) : base(player, stateMachine, stateName) {
-	}
+    public Player_FallState(Player player, StateMachine stateMachine, string stateName) : base(player, stateMachine, stateName) {
+    }
 
-	public override void Update() {
-		base.Update();
-		// ¼ÙÈçÔÚµØÃæ£¬½øÈëIdle×´Ì¬
-		if (player.groundCheck.isGrounded) {
-			stateMachine.ChangeState(player.idleState);
-		}
+    public override void Update() {
+        base.Update();
+        // å‡å¦‚åœ¨åœ°é¢ï¼Œè¿›å…¥IdleçŠ¶æ€
+        if (player.groundCheck.isGrounded) {
+            stateMachine.ChangeState(player.idleState);
+        }
 
-		if (player.wallCheck.isWallCheck) {
-			stateMachine.ChangeState(player.wallSlideState);
-		}
-	}
+        if (player.wallCheck.isWallCheck) {
+            stateMachine.ChangeState(player.wallSlideState);
+        }
+    }
 }

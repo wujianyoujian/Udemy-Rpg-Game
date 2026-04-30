@@ -3,26 +3,26 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Íæ¼ÒÔÚµØÃæÉÏµÄ×´Ì¬£¬°üº¬Íæ¼ÒÔÚµØÃæÉÏÊ±µÄĞĞÎªÂß¼­£¬ÀıÈçÌøÔ¾
+/// ç©å®¶åœ¨åœ°é¢ä¸Šçš„çŠ¶æ€ï¼ŒåŒ…å«ç©å®¶åœ¨åœ°é¢ä¸Šæ—¶çš„è¡Œä¸ºé€»è¾‘ï¼Œä¾‹å¦‚è·³è·ƒ
 /// </summary>
 public class Player_GroundState : EntityState {
-	public Player_GroundState(Player player, StateMachine stateMachine, string stateName) : base(player, stateMachine, stateName) {
-	}
+    public Player_GroundState(Player player, StateMachine stateMachine, string stateName) : base(player, stateMachine, stateName) {
+    }
 
-	public override void Enter() {
-		base.Enter();
-		player.SetVelocity(0, 0);
-	}
+    public override void Enter() {
+        base.Enter();
+        player.SetVelocity(0, 0);
+    }
 
-	public override void Update() {
-		base.Update();
+    public override void Update() {
+        base.Update();
 
-		if (player.rb.velocity.y < 0 && (!player.groundCheck.isGrounded)) {
-			stateMachine.ChangeState(player.fallState);
-		}
+        if (player.rb.velocity.y < 0 && (!player.groundCheck.isGrounded)) {
+            stateMachine.ChangeState(player.fallState);
+        }
 
-		if (player.inputSetting.Player.Jump.WasPressedThisFrame()) {
-			stateMachine.ChangeState(player.jumpState);
-		}
-	}
+        if (player.inputSetting.Player.Jump.WasPressedThisFrame()) {
+            stateMachine.ChangeState(player.jumpState);
+        }
+    }
 }

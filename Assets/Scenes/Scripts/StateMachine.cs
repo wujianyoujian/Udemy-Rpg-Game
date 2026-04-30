@@ -3,26 +3,26 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// ¹ÜÀí×´Ì¬µÄÀà£¬¸ºÔğÇĞ»»×´Ì¬ºÍÎ¬»¤µ±Ç°×´Ì¬
+/// ç®¡ç†çŠ¶æ€çš„ç±»ï¼Œè´Ÿè´£åˆ‡æ¢çŠ¶æ€å’Œç»´æŠ¤å½“å‰çŠ¶æ€
 /// </summary>
 public class StateMachine {
 
-	public EntityState currentState { get; private set; }
+    public EntityState currentState { get; private set; }
 
 
-	public void Initialize(EntityState startState) {
-		currentState = startState;
-		currentState.Enter();
-	}
+    public void Initialize(EntityState startState) {
+        currentState = startState;
+        currentState.Enter();
+    }
 
-	public void ChangeState(EntityState newState) {
-		currentState.Exit();
-		currentState = newState;
-		currentState.Enter();
-	}
+    public void ChangeState(EntityState newState) {
+        currentState.Exit();
+        currentState = newState;
+        currentState.Enter();
+    }
 
-	public void ActiveUpdate() {
-		currentState.Update();
-	}
+    public void ActiveUpdate() {
+        currentState.Update();
+    }
 
 }

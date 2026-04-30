@@ -4,17 +4,17 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 
 /// <summary>
-/// ¿ÕÖĞ×´Ì¬£¬°üº¬Íæ¼ÒÔÚ¿ÕÖĞÊ±µÄĞĞÎªÂß¼­´¦Àí
+/// ç©ºä¸­çŠ¶æ€ï¼ŒåŒ…å«ç©å®¶åœ¨ç©ºä¸­æ—¶çš„è¡Œä¸ºé€»è¾‘å¤„ç†
 /// </summary>
 public class Player_AirState : EntityState {
-	public Player_AirState(Player player, StateMachine stateMachine, string stateName) : base(player, stateMachine, stateName) {
-	}
+    public Player_AirState(Player player, StateMachine stateMachine, string stateName) : base(player, stateMachine, stateName) {
+    }
 
-	public override void Update() {
-		base.Update();
-		// ¿ÕÖĞ²»¿ÉÒÔËæÒâÒÆ¶¯
-		if (player.moveDirection.x != 0) {
-			player.SetVelocity(player.airDrag * player.moveSpeed * player.moveDirection.x, player.rb.velocity.y);
-		}
-	}
+    public override void Update() {
+        base.Update();
+        // ç©ºä¸­ä¸å¯ä»¥éšæ„ç§»åŠ¨
+        if (player.moveDirection.x != 0) {
+            player.SetVelocity(player.airDrag * player.moveSpeed * player.moveDirection.x, player.rb.velocity.y);
+        }
+    }
 }
